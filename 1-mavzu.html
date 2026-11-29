@@ -840,9 +840,11 @@ $("#tAuto").onclick=function(){if(tTimer){stopT();return}this.textContent="⏸ T
 showT(0);
 
 /* ---------- video ---------- */
-(function(){var v=$("#vid");try{var b=atob(window.VID64),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
- v.src=URL.createObjectURL(new Blob([u],{type:"video/mp4"}))}catch(e){v.src="1-mavzu-video.mp4"}
- v.onerror=function(){if(v.src.indexOf("1-mavzu-video.mp4")<0)v.src="1-mavzu-video.mp4"}})();
+(function(){var v=$("#vid"),file=pageURL().replace(/[^\/]*$/,"")+"1-mavzu-video.mp4",blobURL=null,tried={};
+ function blob(){if(blobURL)return blobURL;try{var b=atob(window.VID64),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);blobURL=URL.createObjectURL(new Blob([u],{type:"video/mp4"}))}catch(e){blobURL="data:video/mp4;base64,"+window.VID64}return blobURL}
+ var order=location.protocol.indexOf("http")===0?["file","blob","data"]:["blob","data","file"];
+ function next(){var k=order.shift();if(!k)return;tried[k]=1;v.src=k==="file"?file:(k==="blob"?blob():"data:video/mp4;base64,"+window.VID64);v.load()}
+ v.addEventListener("error",next);next()})();
 /* ---------- video savoli ---------- */
 (function(){var q=$("#vq");$$(".opts button",q).forEach(function(b,j){b.onclick=function(){if(q.dataset.done)return;q.dataset.done=1;var ok=j===1;b.classList.add(ok?"ok":"bad");if(!ok)$$(".opts button",q)[1].classList.add("ok");
  var f=$(".fb",q);f.className="fb "+(ok?"ok":"bad");f.textContent=ok?"Toʻgʻri! Chizma — texniklar tili.":"Javob: chizma. U detalning shakli va oʻlchamlarini aniq koʻrsatadi."}})})();
